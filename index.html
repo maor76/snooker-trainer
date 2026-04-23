@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a3a2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Snooker Trainer">
+  <link rel="manifest" href="manifest.json">
+  <title>Snooker Trainer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=Taviraj:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-ball"></span>
+          <span class="logo-text">Snooker Trainer</span>
+        </div>
+        <nav class="nav-tabs">
+          <button class="nav-tab active" data-view="exercises">תרגילים</button>
+          <button class="nav-tab" data-view="session">אימון</button>
+          <button class="nav-tab" data-view="stats">סטטיסטיקות</button>
+          <button class="nav-tab" data-view="settings">⚙</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Views -->
+    <main class="main-content">
+
+      <!-- ===== EXERCISES VIEW ===== -->
+      <div id="view-exercises" class="view active">
+        <div class="view-header">
+          <h1>התרגילים שלי</h1>
+          <button class="btn-primary" id="btn-new-exercise">+ תרגיל חדש</button>
+        </div>
+        <div id="exercises-list" class="exercises-list"></div>
+        <div id="exercises-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">🎱</div>
+          <p>אין תרגילים עדיין. צור את הראשון!</p>
+        </div>
+      </div>
+
+      <!-- ===== SESSION VIEW ===== -->
+      <div id="view-session" class="view">
+        <div class="view-header">
+          <h1>אימון היום</h1>
+          <span class="session-date" id="session-date"></span>
+        </div>
+        <div id="session-exercises" class="session-list"></div>
+        <div id="session-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">📋</div>
+          <p>צור תרגילים כדי להתחיל לתעד אימונים</p>
+        </div>
+      </div>
+
+      <!-- ===== STATS VIEW ===== -->
+      <div id="view-stats" class="view">
+        <div class="view-header">
+          <h1>סטטיסטיקות</h1>
+        </div>
+        <div id="stats-select" class="stats-select-wrap">
+          <select id="stats-exercise-select" class="stats-select">
+            <option value="">-- בחר תרגיל --</option>
+          </select>
+        </div>
+        <div id="stats-content" style="display:none">
+          <div class="stats-cards" id="stats-cards"></div>
+          <div class="chart-container">
+            <canvas id="stats-chart"></canvas>
+          </div>
+          <div class="stats-history-header">
+            <span class="stats-history-title">כל התוצאות</span>
+            <button class="btn-secondary stats-history-toggle" id="btn-toggle-history">הצג ▼</button>
+          </div>
+          <div id="stats-history" style="display:none"></div>
+        </div>
+        <div id="stats-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">📊</div>
+          <p>אין מספיק נתונים להציג</p>
+        </div>
+      </div>
+      <!-- ===== SETTINGS VIEW ===== -->
+      <div id="view-settings" class="view">
+        <div class="view-header">
+          <h1>הגדרות וגיבוי</h1>
+          <button class="btn-secondary" id="btn-settings-back">← חזרה</button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">שיתוף תרגילים</div>
+          <div class="settings-card">
+            <div class="settings-card-info">
+              <div class="settings-card-name">ייצוא תרגילים לשיתוף</div>
+              <div class="settings-card-desc">מייצא את כל התרגילים (ללא תוצאות אישיות). שלח לחבר שיוסיף לאפליקציה שלו.</div>
+            </div>
+            <button class="btn-primary" id="btn-export-exercises">ייצא 📤</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-info">
+              <div class="settings-card-name">ייבוא תרגילים</div>
+              <div class="settings-card-desc">טען קובץ תרגילים שקיבלת מחבר. תרגילים חדשים יתווספו לרשימה.</div>
+            </div>
+            <label class="btn-primary" style="cursor:pointer">
+              ייבא 📥
+              <input type="file" id="input-import-exercises" accept=".json,.txt,application/json,text/plain,*/*" style="display:none">
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">גיבוי אישי</div>
+          <div class="settings-card">
+            <div class="settings-card-info">
+              <div class="settings-card-name">ייצוא גיבוי מלא</div>
+              <div class="settings-card-desc">מייצא את כל הנתונים — תרגילים + כל התוצאות. שמור במקום בטוח.</div>
+            </div>
+            <button class="btn-primary" id="btn-export-backup">גיבוי 💾</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-info">
+              <div class="settings-card-name">ייבוא גיבוי</div>
+              <div class="settings-card-desc">שחזר מקובץ גיבוי. <strong>ישכתב את כל הנתונים הקיימים!</strong></div>
+            </div>
+            <label class="btn-secondary" style="cursor:pointer">
+              שחזר 🔄
+              <input type="file" id="input-import-backup" accept=".json,.txt,application/json,text/plain,*/*" style="display:none">
+            </label>
+          </div>
+        </div>
+
+        <div id="import-result" class="import-result" style="display:none"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="modal-export" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="export-modal-title">ייצוא</h2>
+        <button class="modal-close" data-close="modal-export">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="export-modal-desc" style="font-size:14px;color:var(--text-muted);margin-bottom:12px"></p>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn-primary" id="btn-export-share">שתף / שלח 📤</button>
+          <button class="btn-secondary" id="btn-export-copy">העתק 📋</button>
+        </div>
+        <textarea id="export-textarea" readonly
+          style="width:100%;height:160px;font-family:monospace;font-size:11px;
+                 border:1px solid var(--border);border-radius:8px;padding:8px;
+                 background:var(--surface-2);resize:none;direction:ltr"></textarea>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">
+          שמור את הטקסט הזה בקובץ עם סיומת .json ושלח לחבר
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-export">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New/Edit Exercise Modal -->
+  <div id="modal-exercise" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-exercise-title">תרגיל חדש</h2>
+        <button class="modal-close" data-close="modal-exercise">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>שם התרגיל</label>
+          <input type="text" id="exercise-name" placeholder="לדוגמה: reds along cushion">
+        </div>
+        <div class="form-group">
+          <label>סוג המדידה</label>
+          <div class="radio-group">
+            <label class="radio-opt">
+              <input type="radio" name="measure-type" value="points" checked> נקודות
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="measure-type" value="balls"> כדורים ברצף
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ציור השולחן</label>
+          <div class="table-editor-wrap">
+            <div class="editor-toolbar">
+              <div class="toolbar-group">
+                <button class="tool-btn active" id="btn-tool-add" title="הוסף כדור">✚ הוסף</button>
+                <button class="tool-btn" id="btn-tool-select" title="הזז / מחק">✥ הזז/מחק</button>
+              </div>
+              <div class="toolbar-group">
+                <button class="zoom-btn" id="btn-zoom-out" title="הקטן">−</button>
+                <span class="zoom-label" id="zoom-label">100%</span>
+                <button class="zoom-btn" id="btn-zoom-in" title="הגדל">+</button>
+                <button class="zoom-btn zoom-reset" id="btn-zoom-reset" title="אפס">↺</button>
+              </div>
+              <div class="toolbar-group">
+                <button class="zoom-btn" id="btn-undo" title="בטל">↩</button>
+                <button class="btn-secondary" id="btn-clear-balls" style="font-size:12px;padding:5px 10px">נקה</button>
+              </div>
+            </div>
+            <div class="canvas-scroll-wrap" id="canvas-scroll-wrap">
+              <canvas id="table-canvas" width="400" height="800"></canvas>
+            </div>
+            <div id="select-hint" class="select-hint" style="display:none">
+              לחץ על כדור לבחירה · גרור להזזה · לחץ 🗑 למחיקה
+            </div>
+            <div id="selected-ball-actions" class="selected-ball-actions" style="display:none">
+              <span id="selected-ball-label">כדור נבחר</span>
+              <button class="btn-danger-sm" id="btn-delete-selected">🗑 מחק</button>
+              <button class="btn-secondary" id="btn-deselect" style="font-size:12px;padding:4px 10px">ביטול</button>
+            </div>
+            <div class="ball-palette">
+              <span class="palette-label">צבע כדור:</span>
+              <div class="ball-buttons">
+                <button class="ball-btn" data-color="red" style="background:#e03030" title="אדום"></button>
+                <button class="ball-btn" data-color="yellow" style="background:#f0d020" title="צהוב"></button>
+                <button class="ball-btn" data-color="green" style="background:#2eaa4a" title="ירוק"></button>
+                <button class="ball-btn" data-color="brown" style="background:#7b4a1e" title="חום"></button>
+                <button class="ball-btn" data-color="blue" style="background:#1e6eb5" title="כחול"></button>
+                <button class="ball-btn" data-color="pink" style="background:#e88aaa" title="ורוד"></button>
+                <button class="ball-btn" data-color="black" style="background:#222" title="שחור"></button>
+                <button class="ball-btn" data-color="white" style="background:#fff;border:2px solid #aaa" title="לבן (קיו)"></button>
+              </div>
+              <div class="grid-control">
+                <span class="palette-label" style="margin-top:10px;display:block">צפיפות גריד:</span>
+                <div class="grid-density-row">
+                  <button class="grid-density-btn" data-cells="1">נקודות</button>
+                  <button class="grid-density-btn" data-cells="2">נמוכה</button>
+                  <button class="grid-density-btn active" data-cells="4">בינונית</button>
+                  <button class="grid-density-btn" data-cells="8">גבוהה</button>
+                  <button class="grid-density-btn" data-cells="0">כבוי</button>
+                </div>
+              </div>
+            </div>
+            <p class="table-hint">מצב הוסף: בחר צבע ולחץ על השולחן · מצב הזז: לחץ על כדור לבחירה</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-exercise">ביטול</button>
+        <button class="btn-primary" id="btn-save-exercise">שמור תרגיל</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Exercise Modal (with diagram) -->
+  <div id="modal-view-exercise" class="modal-overlay" style="display:none">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="view-exercise-name"></h2>
+        <button class="modal-close" data-close="modal-view-exercise">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;padding:16px">
+        <canvas id="view-exercise-canvas" width="320" height="640" style="border-radius:8px;max-width:100%;max-height:70vh"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-view-exercise">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Result Modal -->
+  <div id="modal-result" class="modal-overlay" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="result-exercise-name"></h2>
+        <button class="modal-close" data-close="modal-result">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label id="result-label">תוצאה</label>
+          <input type="number" id="result-value" min="0" placeholder="הכנס מספר...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-result">ביטול</button>
+        <button class="btn-primary" id="btn-save-result">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirm -->
+  <div id="modal-confirm" class="modal-overlay" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>מחיקת תרגיל</h2>
+        <button class="modal-close" data-close="modal-confirm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg">האם למחוק את התרגיל?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-confirm">ביטול</button>
+        <button class="btn-danger" id="btn-confirm-delete">מחק</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
